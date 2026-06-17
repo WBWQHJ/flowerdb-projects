@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!--namespace的值为接口的权限定名-->
+<mapper namespace="com.wbw.mapper.ScarMapper">
+
+<!--    该插入语句使用了ON DUPLICATE KEY UPDATE子句，它的作用是当插入的数据存在重复的主键或唯一索引时，执行更新操作而不是插入操作。-->
+    <insert id="InsertGood">
+        INSERT INTO scar (uID, gdID, gdName, gdImage, gdPrice, scNum)
+        VALUES (#{uID}, #{gdID}, #{gdName}, #{gdImage}, #{gdPrice}, 1)
+            ON DUPLICATE KEY UPDATE scNum = scNum + 1
+    </insert>
+    <delete id="deleteScar">
+        delete from scar where scID =#{scID}
+    </delete>
+
+    <select id="SelectScar" resultType="com.wbw.pojo.Scar">
+        SELECT * FROM scar where uID=#{uID}
+    </select>
+
+
+    <delete id="deleteCartByUserAndGoods">
+        DELETE FROM scar
+        WHERE uID = #{uID}  <!-- 这里的 #{uID} 对应 @Param("uID") -->
+        AND gdID = #{gdID} <!-- 这里的 #{gdID} 对应 @Param("gdID") -->
+    </delete>
+
+    <select id="selectScarByIds" resultType="com.wbw.pojo.Scar">
+        SELECT * FROM scar
+        WHERE scID IN
+        <foreach collection="scidList" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND uID = #{userId}
+    </select>
+
+    <!-- 更新购物车中某个商品的数量 -->
+    <!-- 更新购物车中某个商品的数量 -->
+    <update id="updateScNum">
+        UPDATE scar
+        SET scNum = #{scNum}
+        WHERE scID = #{scID}
+        AND uID = #{uID}   <!-- 增加用户校验，防止越权 -->
+    </update>
+    <select id="selectGoodIdByScId" resultType="java.lang.Integer">
+        SELECT gdID FROM scar WHERE scID = #{scID} AND uID = #{uID}
+    </select>
+</mapper>

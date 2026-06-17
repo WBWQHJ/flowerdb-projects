@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!--namespace的值为接口的权限定名-->
+<mapper namespace="com.wbw.mapper.UserMapper">
+    <insert id="insertUser">
+        insert INTO  user(uName,uNumber,uPwd,uSex,uBirth,uPhone,uEmail,uQQ)
+        VALUES (#{uName},#{uNumber},#{uPwd},#{uSex},#{uBirth},#{uPhone},#{uEmail},#{uQQ});
+    </insert>
+    <update id="UPDATEUSER">
+        UPDATE  user set  uID=#{uID}, uName=#{uName},uNumber=#{uNumber},uPwd=#{uPwd},uSex=#{uSex},uPhone=#{uPhone},
+                          uQQ=#{uQQ},uEmail=#{uEmail},uBirth=#{uBirth} WHERE uID=#{uID};
+    </update>
+    <delete id="UserDelete">
+        delete from user where uID=${uID}
+    </delete>
+
+    <select id="login" resultType="com.wbw.pojo.User">
+        select * from user where uNumber=#{uNumber} and uPwd=#{uPwd}
+    </select>
+
+    <select id="getUID" resultType="java.lang.Integer">
+        select uID from user where uName=#{uName}
+    </select>
+    <select id="loginNumber" resultType="com.wbw.pojo.User">
+        select * from user where uNumber=#{uNumber}
+    </select>
+    <select id="AllUser" resultType="com.wbw.pojo.User">
+      select  * from user
+    </select>
+    <select id="getUser" resultType="com.wbw.pojo.User">
+        select  * from user where uID=#{uID}
+    </select>
+
+     <select id="choose" resultType="com.wbw.pojo.User">
+        select  * from user where 1=1
+    <choose>
+    <when test="uName != null and uName !=''">
+        and uName=#{uName}
+    </when>
+    <when test="uNumber != null and uNumber !='' ">
+       and uNumber=#{uNumber}
+    </when>
+<!--   <when test="uPhone != null  and uPhone !='' ">-->
+<!--       or uPhone =#{uPhone}-->
+<!--   </when>-->
+
+   <otherwise>
+    and uPhone =#{uPhone}
+   </otherwise>
+   </choose>
+  </select>
+
+    <select id="selectUserByUNumber" resultType="com.wbw.pojo.User">
+        SELECT uID,uNumber,uPwd,uName
+        FROM user
+        WHERE uNumber = #{uNumber}
+    </select>
+</mapper>

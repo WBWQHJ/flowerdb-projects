@@ -1,0 +1,97 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/context
+       https://www.springframework.org/schema/context/spring-context.xsd
+       http://www.springframework.org/schema/mvc
+       https://www.springframework.org/schema/mvc/spring-mvc.xsd">
+<!--包扫描-->
+    <!-- 原有配置（保留） -->
+    <context:component-scan base-package="com.wbw.service"/>
+    <context:component-scan base-package="com.wbw.mapper"/>
+
+    <!-- 新增：扫描支付宝配置类（必须加在这里！） -->
+    <context:component-scan base-package="com.wbw.config"/>
+<!--视图解析器-->
+    <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+        <property name="suffix" value=".jsp"></property>
+    </bean>
+<!--自定义转换器-->
+    <bean id="converterService" class="org.springframework.context.support.ConversionServiceFactoryBean">
+        <property name="converters">
+            <array>
+                <bean class="com.wbw.Converter.DateConverter"></bean>
+            </array>
+        </property>
+    </bean>
+
+
+
+<!--    文件上传     -->
+    <bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
+<!--        设置请求编码格式,必须与JSP中的pageEncoding属性一致，默认为ISO-8859-1-->
+        <property name="defaultEncoding" value="UTF-8"></property>
+<!--        设置允许上传文件的最大值为2M,字节为单位-->
+        <property name="maxUploadSize"    value="209715200"></property>
+    </bean>
+
+
+<!--&lt;!&ndash;未登入自定义拦截器&ndash;&gt;-->
+<!--    <mvc:interceptors>-->
+<!--        <mvc:interceptor>-->
+<!--            <mvc:mapping path="/account/cart/add"/>-->
+<!--            <mvc:exclude-mapping path="/resources/**"/>-->
+<!--            <mvc:exclude-mapping path="/resources/**/**"/>-->
+<!--            <mvc:exclude-mapping path="/upload/**"/>-->
+<!--            <mvc:exclude-mapping path="/upload/**/**"/>-->
+<!--            <bean class="com.wbw.interceptor.ResourceInterceptor"/>-->
+<!--        </mvc:interceptor>-->
+<!--    </mvc:interceptors>-->
+
+<!--    <mvc:interceptors>-->
+<!--        <mvc:interceptor>-->
+<!--            &lt;!&ndash; 配置拦截的路径 &ndash;&gt;-->
+<!--            <mvc:mapping path="/account/cart/add"/>-->
+<!--            &lt;!&ndash; 配置拦截器的实现类 &ndash;&gt;-->
+<!--            <bean class="com.wbw.interceptor.AuthenticationInterceptor"/>-->
+<!--        </mvc:interceptor>-->
+<!--    </mvc:interceptors>-->
+
+    <!--驱动器-->
+    <mvc:annotation-driven/>
+<!--    资源放行-->
+<!--    我们在实际存放文件的文件夹中，和我们访问的路径做一个映射。-->
+<!--    例如：<mvc:resources location=“D:/bbb/” mapping="/aaa/**"/>-->
+<!--    在D盘的 bbb文件夹中，我们放一个图片名为photo.jpg-->
+    <mvc:resources mapping="/resources/**" location="/resources/" />
+    <mvc:resources mapping="/resources/**/**" location="/resources/" />
+    <mvc:resources mapping="/upload/**" location="/upload/"></mvc:resources>
+
+    <mvc:default-servlet-handler></mvc:default-servlet-handler>
+
+<!--与自定义转换器匹配-->
+    <mvc:annotation-driven conversion-service="converterService"></mvc:annotation-driven>
+
+<!--    &lt;!&ndash; 放行支付宝回调的静态资源和请求 &ndash;&gt;-->
+<!--    <mvc:resources mapping="/static/**" location="/static/"/>-->
+<!--    <mvc:annotation-driven/>-->
+
+<!--    <mvc:interceptors>-->
+<!--        <mvc:interceptor>-->
+<!--            &lt;!&ndash; 需要拦截的路径 &ndash;&gt;-->
+<!--            <mvc:mapping path="/account/**"/>-->
+<!--            <mvc:mapping path="/cart/**"/>-->
+<!--            &lt;!&ndash; 排除登录页、注册页等 &ndash;&gt;-->
+<!--            <mvc:exclude-mapping path="/sign-in"/>-->
+<!--            <mvc:exclude-mapping path="/sign-up"/>-->
+<!--            <bean class="com.wbw.interceptor.LoginInterceptor"/>-->
+<!--        </mvc:interceptor>-->
+<!--    </mvc:interceptors>-->
+
+
+</beans>
+

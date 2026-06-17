@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!--namespace的值为接口的权限定名-->
+<mapper namespace="com.wbw.mapper.GoodListMapper">
+    <insert id="InsertGood">
+        INSERT INTO good (tID,gdCode, gdName, gdPrice, gdQuantity, gdSaleQty, gdCity, gdImage, gdInfo)
+        VALUES (#{tID},#{gdCode}, #{gdName}, #{gdPrice}, #{gdQuantity}, #{gdSaleQty}, #{gdCity}, #{gdImage}, #{gdInfo})
+    </insert>
+    <update id="updateQuantityAndSaleQty">
+        UPDATE  good
+        SET  gdQuantity = gdQuantity - #{scNum},
+             gdSaleQty = gdSaleQty + #{scNum}
+         WHERE gdID = #{gID}
+    </update>
+    <delete id="DeleteGood">
+        UPDATE  good SET gdStatus=0 WHERE gdID = #{gdID}
+    </delete>
+
+    <select id="AllGood" resultType="com.wbw.pojo.Good">
+        SELECT * FROM good WHERE tID=#{id} and gdStatus=1
+
+    </select>
+
+    <select id="SelectAllList" resultType="com.wbw.pojo.Good">
+        SELECT * FROM good WHERE tID=#{id}  and gdStatus=1
+        order by gdID
+    </select>
+
+    <select id="GoodDetails" resultType="com.wbw.pojo.Good">
+        SELECT * FROM good WHERE gdID=#{id} and gdStatus=1
+
+    </select>
+    <select id="GoodDetail" resultType="com.wbw.pojo.Good">
+        SELECT * FROM good WHERE gdID=#{id} and gdStatus=1
+
+    </select>
+    <select id="SelectOne" resultType="com.wbw.pojo.Good">
+        SELECT * FROM good WHERE gdName LIKE CONCAT('%', #{gdName}, '%')
+
+    </select>
+    <select id="NewGood" resultType="com.wbw.pojo.Good">
+        SELECT *
+        FROM good
+        where gdStatus=1
+        ORDER BY gdAddTime DESC
+            LIMIT 3;
+    </select>
+<!-- 查询所有的商品 -->
+    <select id="SelectGood" resultType="com.wbw.pojo.Good">
+        SELECT * FROM good WHERE gdStatus=1
+    </select>
+    <select id="MAXGOODCode" resultType="java.lang.String">
+        SELECT gdCode
+        FROM good
+        where gdStatus=1
+        ORDER BY gdID DESC
+            LIMIT 1;
+    </select>
+
+    <update id="updateGood">
+        UPDATE good
+        SET tID =#{tID},
+            gdCode = #{gdCode},
+            gdName = #{gdName},
+            gdPrice = #{gdPrice},
+            gdQuantity = #{gdQuantity},
+            gdCity = #{gdCity},
+            gdImage = #{gdImage},
+            gdInfo = #{gdInfo}
+        WHERE gdID = #{gdID}
+    </update>
+
+    <!-- 条件查询商品 -->
+    <select id="searchGoods" resultType="com.wbw.pojo.Good">
+        SELECT * FROM good
+        WHERE 1=1
+        <!-- 类别筛选：tid不等于0时，才加上条件 -->
+        <if test="tid != null and tid != 0">
+            AND tID = #{tid}
+        </if>
+        <!-- 商品名称模糊查询：gdName不为空时，才加上条件 -->
+        <if test="gdName != null and gdName != ''">
+            AND gdName LIKE CONCAT('%', #{gdName}, '%')
+        </if>
+    </select>
+</mapper>

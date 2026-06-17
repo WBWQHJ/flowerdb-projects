@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.wbw.mapper.OrderMapper">
+
+    <!-- 插入订单（包含 address_id） -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="oID">
+        INSERT INTO orders (uID, oTotal, oCode, address_id)
+        SELECT #{uID}, #{oTotal},
+               COALESCE(MAX(oCode), 2026102401) + 1 AS new_oCode,
+               #{addressId}
+        FROM orders
+        WHERE uID = #{uID}
+    </insert>
+
+    <!-- 更新订单状态为已支付（假设 oStatus=2 表示已支付） -->
+    <update id="OrderUpdate">
+        UPDATE orders SET oStatus = 2 WHERE oID = #{oID}
+    </update>
+
+    <!-- 更新订单状态为已收货/已完成（oStatus=3） -->
+    <update id="OrderUpdateUser">
+        UPDATE orders SET oStatus = 3 WHERE oID = #{oID}
+    </update>
+
+    <!-- 查询用户的订单（排除已删除状态） -->
+    <select id="Select" resultType="com.wbw.pojo.Orders">
+        SELECT * FROM orders
+        WHERE uID = #{uID} AND oStatus != 0
+        ORDER BY oTime DESC
+    </select>
+
+    <!-- 查询用户的最新订单（用于获取刚插入的订单号，不够安全，建议改用 useGeneratedKeys） -->
+    <select id="getOID" resultType="com.wbw.pojo.Orders">
+        SELECT * FROM orders
+        WHERE uID = #{uID}
+        ORDER BY oTime DESC LIMIT 1
+    </select>
+
+    <!-- 查询所有订单（管理员用） -->
+    <select id="AllOrder" resultType="com.wbw.pojo.Orders">
+        SELECT * FROM orders ORDER BY oTime DESC
+    </select>
+
+    <!-- 根据订单ID查询订单 -->
+    <select id="getOrderById" resultType="com.wbw.pojo.Orders">
+        SELECT * FROM orders WHERE oID = #{oID}
+    </select>
+
+</mapper>

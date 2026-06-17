@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<!--namespace的值为接口的权限定名-->
+<mapper namespace="com.wbw.mapper.OrdersdetailMapper">
+
+    <insert id="insertOD">
+        INSERT INTO ordersdetail(oID,gdID,gdNum) VALUES(#{oID},#{gdID},#{gdNum})
+    </insert>
+</mapper>
